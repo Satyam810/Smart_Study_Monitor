@@ -14,21 +14,6 @@ Runs 100% on your machine (no web server, no video uploads) to catch drowsiness,
 
 ---
 
-## Tech Stack — Where & Why
-
-| Technology | Where Used | Why |
-| :--- | :--- | :--- |
-| **OpenCV** (`cv2`) | `ui/webcam_panel.py`, `detectors/head_pose.py` | Captures webcam frames, draws the live HUD, and runs 3D `solvePnP` head orientation. |
-| **MediaPipe + CVZone** | `detectors/drowsiness.py`, `yawn.py`, `posture.py` | Extracts 468 face landmarks (EAR/MAR) and 33 pose landmarks at ~15 FPS on CPU. |
-| **Ultralytics YOLOv8n** | `detectors/phone.py` | Lightweight object detection (`yolov8n.pt`) for real-time cell phone bounding boxes. |
-| **CustomTkinter + Pillow** | `ui/*` | Native dark-mode desktop GUI with an embedded camera canvas and live score ring. |
-| **pyttsx3 + Pygame** | `audio/tts_engine.py`, `audio/alarm_manager.py` | Offline voice alerts (with your name) and custom `.mp3`/`.wav` soundboard playback. |
-| **SQLite** | `analytics/session.py` | Zero-config local database (`data/study_monitor.db`) for 1 Hz frame logs and streaks. |
-| **ReportLab** | `analytics/report_generator.py` | Generates downloadable PDF session summaries alongside CSV frame exports. |
-| **Gemini 1.5 Flash** | `analytics/llm_coach.py` | Optional post-session study tips using your aggregated stats (requires your own API key). |
-
----
-
 ## How It Works
 
 ```mermaid
@@ -42,6 +27,21 @@ flowchart LR
 - **3-Second Posture Calibration**: On `START`, sit upright for 3 seconds to lock in your shoulder height and screen distance.
 - **Focus Mode**: Hides on-screen warning banners and mutes audio alerts during deep work, then reveals a full-screen summary when you stop.
 - **Dual Audio**: Toggle between **Voice** (offline TTS) and **Fun** (custom MP3s mapped per alert in the Audio Manager).
+
+---
+
+## Tech Stack — Where & Why
+
+| Technology | Where Used | Why |
+| :--- | :--- | :--- |
+| **OpenCV** (`cv2`) | `ui/webcam_panel.py`, `detectors/head_pose.py` | Captures webcam frames, draws the live HUD, and runs 3D `solvePnP` head orientation. |
+| **MediaPipe + CVZone** | `detectors/drowsiness.py`, `yawn.py`, `posture.py` | Extracts 468 face landmarks (EAR/MAR) and 33 pose landmarks at ~15 FPS on CPU. |
+| **Ultralytics YOLOv8n** | `detectors/phone.py` | Lightweight object detection (`yolov8n.pt`) for real-time cell phone bounding boxes. |
+| **CustomTkinter + Pillow** | `ui/*` | Native dark-mode desktop GUI with an embedded camera canvas and live score ring. |
+| **pyttsx3 + Pygame** | `audio/tts_engine.py`, `audio/alarm_manager.py` | Offline voice alerts (with your name) and custom `.mp3`/`.wav` soundboard playback. |
+| **SQLite** | `analytics/session.py` | Zero-config local database (`data/study_monitor.db`) for 1 Hz frame logs and streaks. |
+| **ReportLab** | `analytics/report_generator.py` | Generates downloadable PDF session summaries alongside CSV frame exports. |
+| **Gemini 1.5 Flash** | `analytics/llm_coach.py` | Optional post-session study tips using your aggregated stats (requires your own API key). |
 
 ---
 
@@ -107,6 +107,12 @@ Smart_Study_Monitor/
 
 ---
 
+## Limitations
+
+This is a study aid, **not** a medical or safety device. Do not rely on it for driving or any situation where drowsiness is dangerous. It tracks one face at a time, and detection accuracy depends on lighting, camera quality, and your desk setup.
+
+---
+
 ## Troubleshooting
 
 - **No camera or a black preview**: Close other apps holding the webcam (video calls, other capture tools), then restart the app.
@@ -114,17 +120,17 @@ Smart_Study_Monitor/
 - **Too many false alerts**: Adjust the relevant threshold in **Settings**, starting with the one firing most often.
 - **No voice on Linux**: `pyttsx3` requires a speech backend such as `espeak` installed (`sudo apt install espeak`).
 
-## Limitations
-
-This is a study aid, **not** a medical or safety device. Do not rely on it for driving or any situation where drowsiness is dangerous. It tracks one face at a time, and detection accuracy depends on lighting, camera quality, and your desk setup.
-
 ---
 
-## Tests
+## Development & Contributing
+
+Run the unit test suite before opening a pull request:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+Bug reports, feature suggestions, and pull requests are welcome on [Issues](https://github.com/Satyam810/Smart_Study_Monitor/issues).
 
 ---
 
