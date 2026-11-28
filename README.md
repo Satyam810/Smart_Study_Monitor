@@ -1,40 +1,58 @@
 ﻿# Smart Study Monitor
 
-A desktop study-monitoring app built with Python, OpenCV, MediaPipe, YOLOv8, and CustomTkinter. It uses your webcam to track focus, drowsiness, posture, head orientation, and phone distractions in real time, logs sessions to SQLite, and provides voice or custom audio alerts.
+Smart Study Monitor is a **local desktop application** (not a web app) built with Python, OpenCV, MediaPipe, YOLOv8, and CustomTkinter. It runs directly on your machine using your webcam to monitor focus, drowsiness, posture, head orientation, and phone distractions in real time—without uploading any video to external servers.
 
-## Features
+## What It Does
 
-- **Vision Detectors**
-  - **Drowsiness**: Eye Aspect Ratio (EAR) tracking with soft and hard closed-eye thresholds.
-  - **Yawns**: Mouth Aspect Ratio (MAR) counter that escalates from silent logging to HUD/audio alerts on frequent yawning.
-  - **Head Pose**: 3D `solvePnP` yaw/pitch estimation to detect looking away from the screen.
-  - **Posture**: 3-second MediaPipe Pose calibration at session start to detect forward lean and slouching.
-  - **Phone Detection**: Local YOLOv8n (`yolov8n.pt`) detection with bounding-box overlays.
-- **Audio Alerts**: Switch between offline `pyttsx3` text-to-speech (personalized with your name) and custom `.mp3` / `.wav` soundboard files via `pygame`.
-- **Focus Mode & Pomodoro**: Built-in Pomodoro timer, daily study-hour goal progress, streak tracking, and a silent Focus Mode that hides on-screen alerts until the session ends.
-- **Analytics & Exports**: 7-day bar chart, 30-day heatmap, session history (`data/study_monitor.db`), PDF/CSV exports, and optional post-session tips via the Gemini API.
+- **Drowsiness Detection**: Tracks Eye Aspect Ratio (EAR) with soft and hard closed-eye thresholds.
+- **Yawn Tracking**: Monitors Mouth Aspect Ratio (MAR) and escalates from silent logging to HUD/audio reminders when yawns spike.
+- **Head Pose**: Uses 3D `solvePnP` yaw/pitch estimation to detect when you look away from the screen.
+- **Posture Calibration**: Captures a 3-second baseline at session start via MediaPipe Pose to flag forward lean and slouching.
+- **Phone Detection**: Runs YOLOv8n (`yolov8n.pt`) locally to detect cell phones in frame.
+- **Dual Audio Alerts**: Switch between offline `pyttsx3` voice alerts (personalized with your name) and custom `.mp3` / `.wav` soundboard files via `pygame`.
+- **Session Analytics**: Logs sessions to a local SQLite database (`data/study_monitor.db`), tracks streaks and daily goals, and exports PDF/CSV reports.
 
-## Setup
+## Local Installation
 
-Requires **Python 3.10+** and a working webcam.
+### Prerequisites
+- **Python 3.10 or 3.11** (recommended)
+- A working **webcam** and speakers/headphones
+- **Git LFS** (optional, for pulling `yolov8n.pt`; if not installed, Ultralytics will auto-download it on first run)
 
+### Steps
 ```bash
 git clone https://github.com/Satyam810/Smart_Study_Monitor.git
 cd Smart_Study_Monitor
 
+# Create and activate a virtual environment
 python -m venv .venv
-.venv\Scripts\activate        # Windows
+.venv\Scripts\activate        # Windows (PowerShell / CMD)
 # source .venv/bin/activate   # macOS / Linux
 
+# Install dependencies
 pip install -r requirements.txt
+
+# Run the application
 python main.py
 ```
 
-On first launch, an onboarding wizard asks for your name, daily study goal, and alert mode. To enable AI session tips, add a Gemini API key under **Settings -> AI Coach** (stored locally in `data/user_config.json`).
+## How to Use
+
+1. **First-Run Setup**: On the first launch, the onboarding wizard asks for your name, daily study goal (hours), and default alert mode (**Professional Voice** or **Fun Audio**).
+2. **Start Monitoring**: Click **START** in the bottom bar. Sit upright facing the camera for the first **3 seconds** so posture calibration can lock in your baseline.
+3. **Session Controls**:
+   - **PAUSE / RESUME**: Temporarily pause webcam detection and the session timer.
+   - **FOCUS MODE**: Hides on-screen alert banners and mutes audio alerts while still recording telemetry for an end-of-session summary report.
+   - **BREAK**: Starts a Pomodoro break timer manually (or wait for automatic study/break transitions).
+   - **Audio Toggle**: Switch between **Voice** (TTS) and **Fun** (custom MP3/WAV) anytime.
+4. **Top Bar Panels**:
+   - **History**: View 7-day study bar charts, a 30-day activity heatmap, all-time stats, and past sessions.
+   - **Audio**: Upload `.mp3`/`.wav` files and assign them to specific alerts for Fun Audio mode.
+   - **Settings**: Update your name, daily goal, volume, Pomodoro durations, detector thresholds, or add a free **Gemini API key** (stored locally in `data/user_config.json`) to enable post-session AI coaching tips.
 
 ## Configuration
 
-Default thresholds and timers are defined in [`config.py`](config.py) and can be tuned in **Settings**:
+Default thresholds and timers are defined in [`config.py`](config.py):
 
 - `EAR_THRESHOLD` (`11.0`) — eye-closure threshold (`100 * eye_height / face_width`)
 - `MAR_THRESHOLD` (`0.55`) — yawn detection threshold
@@ -42,7 +60,7 @@ Default thresholds and timers are defined in [`config.py`](config.py) and can be
 - `HEAD_YAW_LIMIT` / `HEAD_PITCH_LIMIT` (`30.0°` / `25.0°`) — looking-away angle limits
 - `DEFAULT_STUDY_MIN` (`25`) — default Pomodoro study block in minutes
 
-## Structure
+## Project Structure
 
 - `main.py` — application entry point
 - `config.py` — default thresholds, paths, and constants
