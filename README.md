@@ -128,6 +128,13 @@ python -m unittest discover -s tests -v
 
 ---
 
-## Author & License
+<div align="center">
 
-Maintained by **Satyam** ([@Satyam810](https://github.com/Satyam810)) · Licensed under the **MIT License**.
+### Built by **Satyam**
+
+[![GitHub](https://img.shields.io/badge/GitHub-@Satyam810-1a1a2e?style=for-the-badge&logo=github&logoColor=00d4ff)](https://github.com/Satyam810)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1a1a2e?style=for-the-badge&logo=opensourceinitiative&logoColor=00e676)](https://opensource.org/licenses/MIT)
+
+<sub>Smart Study Monitor · Open-source under the MIT License</sub>
+
+</div>
