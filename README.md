@@ -39,7 +39,7 @@ flowchart LR
     C --> E["Live HUD + SQLite + PDF/AI Report"]
 ```
 
-- **3-Second Posture Calibration**: On `START`, sits upright for 3 seconds to lock in your shoulder height and screen distance.
+- **3-Second Posture Calibration**: On `START`, sit upright for 3 seconds to lock in your shoulder height and screen distance.
 - **Focus Mode**: Hides on-screen warning banners and mutes audio alerts during deep work, then reveals a full-screen summary when you stop.
 - **Dual Audio**: Toggle between **Voice** (offline TTS) and **Fun** (custom MP3s mapped per alert in the Audio Manager).
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Local Installation
 
-> **Note:** This is a **native desktop application** (Windows / macOS / Linux), not a web app. You need **Python 3.10+** and a working **webcam**.
+> **Note:** This is a **native desktop application** (Windows / macOS / Linux), not a web app. You need **Python 3.10+**, a working **webcam**, and optionally **Git LFS** (`git lfs install`) to pull `yolov8n.pt` (otherwise Ultralytics downloads it automatically on first run).
 
 ```bash
 git clone https://github.com/Satyam810/Smart_Study_Monitor.git
@@ -133,7 +133,7 @@ python -m unittest discover -s tests -v
 ### Built by **Satyam**
 
 [![GitHub](https://img.shields.io/badge/GitHub-@Satyam810-1a1a2e?style=for-the-badge&logo=github&logoColor=00d4ff)](https://github.com/Satyam810)
-[![License: MIT](https://img.shields.io/badge/License-MIT-1a1a2e?style=for-the-badge&logo=opensourceinitiative&logoColor=00e676)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1a1a2e?style=for-the-badge&logo=opensourceinitiative&logoColor=00e676)](LICENSE)
 
 <sub>Smart Study Monitor · Open-source under the MIT License</sub>
 
