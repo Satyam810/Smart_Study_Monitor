@@ -1,75 +1,103 @@
-﻿# Smart Study Monitor
+﻿<div align="center">
 
-Smart Study Monitor is a **local desktop application** (not a web app) built with Python, OpenCV, MediaPipe, YOLOv8, and CustomTkinter. It runs directly on your machine using your webcam to monitor focus, drowsiness, posture, head orientation, and phone distractions in real time—without uploading any video to external servers.
+# Smart Study Monitor
 
-## What It Does
+**A local desktop focus & ergonomics monitor powered by real-time computer vision.**
 
-- **Drowsiness Detection**: Tracks Eye Aspect Ratio (EAR) with soft and hard closed-eye thresholds.
-- **Yawn Tracking**: Monitors Mouth Aspect Ratio (MAR) and escalates from silent logging to HUD/audio reminders when yawns spike.
-- **Head Pose**: Uses 3D `solvePnP` yaw/pitch estimation to detect when you look away from the screen.
-- **Posture Calibration**: Captures a 3-second baseline at session start via MediaPipe Pose to flag forward lean and slouching.
-- **Phone Detection**: Runs YOLOv8n (`yolov8n.pt`) locally to detect cell phones in frame.
-- **Dual Audio Alerts**: Switch between offline `pyttsx3` voice alerts (personalized with your name) and custom `.mp3` / `.wav` soundboard files via `pygame`.
-- **Session Analytics**: Logs sessions to a local SQLite database (`data/study_monitor.db`), tracks streaks and daily goals, and exports PDF/CSV reports.
+Runs 100% on your machine (no web server, no video uploads) to catch drowsiness, phone distractions, slouching, and looking away—while tracking Pomodoro blocks, streaks, and focus scores.
+
+<br/>
+
+![Smart Study Monitor Live Preview](assets/demo_preview.gif)
+
+</div>
+
+---
+
+## Tech Stack — Where & Why
+
+| Technology | Where Used | Why |
+| :--- | :--- | :--- |
+| **OpenCV** (`cv2`) | `ui/webcam_panel.py`, `detectors/head_pose.py` | Captures webcam frames, draws the live HUD, and runs 3D `solvePnP` head orientation. |
+| **MediaPipe + CVZone** | `detectors/drowsiness.py`, `yawn.py`, `posture.py` | Extracts 468 face landmarks (EAR/MAR) and 33 pose landmarks at ~15 FPS on CPU. |
+| **Ultralytics YOLOv8n** | `detectors/phone.py` | Lightweight object detection (`yolov8n.pt`) for real-time cell phone bounding boxes. |
+| **CustomTkinter + Pillow** | `ui/*` | Native dark-mode desktop GUI with an embedded camera canvas and live score ring. |
+| **pyttsx3 + Pygame** | `audio/tts_engine.py`, `audio/alarm_manager.py` | Offline voice alerts (with your name) and custom `.mp3`/`.wav` soundboard playback. |
+| **SQLite** | `analytics/session.py` | Zero-config local database (`data/study_monitor.db`) for 1 Hz frame logs and streaks. |
+| **ReportLab** | `analytics/report_generator.py` | Generates downloadable PDF session summaries alongside CSV frame exports. |
+| **Gemini 1.5 Flash** | `analytics/llm_coach.py` | Optional post-session study tips using your aggregated stats (requires your own API key). |
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["Webcam (15 FPS)"] --> B["Face & Pose + YOLOv8"]
+    B --> C["Focus Score (0-100%)"]
+    B --> D["Priority Audio Arbiter"]
+    C --> E["Live HUD + SQLite + PDF/AI Report"]
+```
+
+- **3-Second Posture Calibration**: On `START`, sits upright for 3 seconds to lock in your shoulder height and screen distance.
+- **Focus Mode**: Hides on-screen warning banners and mutes audio alerts during deep work, then reveals a full-screen summary when you stop.
+- **Dual Audio**: Toggle between **Voice** (offline TTS) and **Fun** (custom MP3s mapped per alert in the Audio Manager).
+
+---
 
 ## Local Installation
 
-### Prerequisites
-- **Python 3.10 or 3.11** (recommended)
-- A working **webcam** and speakers/headphones
-- **Git LFS** (optional, for pulling `yolov8n.pt`; if not installed, Ultralytics will auto-download it on first run)
+> **Note:** This is a **native desktop application** (Windows / macOS / Linux), not a web app. You need **Python 3.10+** and a working **webcam**.
 
-### Steps
 ```bash
 git clone https://github.com/Satyam810/Smart_Study_Monitor.git
 cd Smart_Study_Monitor
 
-# Create and activate a virtual environment
 python -m venv .venv
-.venv\Scripts\activate        # Windows (PowerShell / CMD)
+.venv\Scripts\activate        # Windows
 # source .venv/bin/activate   # macOS / Linux
 
-# Install dependencies
 pip install -r requirements.txt
-
-# Run the application
 python main.py
 ```
 
-## How to Use
+---
 
-1. **First-Run Setup**: On the first launch, the onboarding wizard asks for your name, daily study goal (hours), and default alert mode (**Professional Voice** or **Fun Audio**).
-2. **Start Monitoring**: Click **START** in the bottom bar. Sit upright facing the camera for the first **3 seconds** so posture calibration can lock in your baseline.
-3. **Session Controls**:
-   - **PAUSE / RESUME**: Temporarily pause webcam detection and the session timer.
-   - **FOCUS MODE**: Hides on-screen alert banners and mutes audio alerts while still recording telemetry for an end-of-session summary report.
-   - **BREAK**: Starts a Pomodoro break timer manually (or wait for automatic study/break transitions).
-   - **Audio Toggle**: Switch between **Voice** (TTS) and **Fun** (custom MP3/WAV) anytime.
-4. **Top Bar Panels**:
-   - **History**: View 7-day study bar charts, a 30-day activity heatmap, all-time stats, and past sessions.
-   - **Audio**: Upload `.mp3`/`.wav` files and assign them to specific alerts for Fun Audio mode.
-   - **Settings**: Update your name, daily goal, volume, Pomodoro durations, detector thresholds, or add a free **Gemini API key** (stored locally in `data/user_config.json`) to enable post-session AI coaching tips.
+## Quick Usage
 
-## Configuration
+1. **Onboarding**: Enter your name, daily study-hour goal, and preferred alert mode on first launch.
+2. **Start a Session**: Click **START** and look at the screen for 3 seconds to calibrate posture.
+3. **Controls**: Use **PAUSE**, **STOP**, **FOCUS MODE**, **BREAK**, or the **Voice / Fun** audio switch in the bottom bar.
+4. **Analytics & AI Coach**: Open **History** for 7-day charts and a 30-day heatmap, **Audio** to upload custom alert sounds, or **Settings** to tune thresholds and add an optional Gemini API key.
 
-Default thresholds and timers are defined in [`config.py`](config.py):
+<details>
+<summary><strong>Configuration & Project Structure</strong></summary>
 
-- `EAR_THRESHOLD` (`11.0`) — eye-closure threshold (`100 * eye_height / face_width`)
-- `MAR_THRESHOLD` (`0.55`) — yawn detection threshold
-- `PHONE_CONFIDENCE` (`0.50`) — minimum YOLOv8 confidence for phone alerts
-- `HEAD_YAW_LIMIT` / `HEAD_PITCH_LIMIT` (`30.0°` / `25.0°`) — looking-away angle limits
-- `DEFAULT_STUDY_MIN` (`25`) — default Pomodoro study block in minutes
+### Key Thresholds (`config.py`)
+| Constant | Default | Purpose |
+| :--- | :--- | :--- |
+| `EAR_THRESHOLD` | `11.0` | Eye-closure ratio (`100 * eye_height / face_width`) |
+| `MAR_THRESHOLD` | `0.55` | Inner-lip Mouth Aspect Ratio for yawn detection |
+| `PHONE_CONFIDENCE` | `0.50` | Minimum YOLOv8 confidence for phone alerts |
+| `HEAD_YAW_LIMIT` / `PITCH_LIMIT` | `30.0°` / `25.0°` | Head rotation limits before flagging `looking_away` |
+| `DEFAULT_STUDY_MIN` | `25` | Default Pomodoro study block (minutes) |
 
-## Project Structure
+### Directory Layout
+```text
+Smart_Study_Monitor/
+├── main.py          # App entry point & lifecycle
+├── config.py        # Central thresholds & paths
+├── detectors/       # Drowsiness, yawn, head pose, posture, phone
+├── analytics/       # SQLite logger, focus score, streaks, PDF/CSV, Gemini coach
+├── audio/           # Offline TTS & priority/cooldown soundboard
+├── ui/              # CustomTkinter dashboard, HUD, settings & history
+├── utils/           # Camera wrapper, rotating logger, validators
+└── tests/           # Unit tests
+```
 
-- `main.py` — application entry point
-- `config.py` — default thresholds, paths, and constants
-- `detectors/` — drowsiness, yawn, head pose, posture, and phone detectors
-- `analytics/` — SQLite session logger, focus score tracker, streaks, Gemini coach, and PDF/CSV exporters
-- `audio/` — TTS engine, priority/cooldown alarm manager, and default audio files
-- `ui/` — CustomTkinter dashboard, webcam HUD, settings, soundboard, history, and focus report windows
-- `utils/` — camera wrapper, rotating logger, and input validators
-- `tests/` — unit tests
+</details>
+
+---
 
 ## Tests
 
@@ -77,6 +105,4 @@ Default thresholds and timers are defined in [`config.py`](config.py):
 python -m unittest discover -s tests -v
 ```
 
-## License
-
-MIT
+Licensed under the **MIT License**.
