@@ -99,10 +99,35 @@ Smart_Study_Monitor/
 
 ---
 
+## Privacy & Data
+
+- **Video stays on your machine**: Nothing from the camera is recorded or uploaded.
+- **Local files**: Sessions are stored in `data/study_monitor.db`, and your settings—including an optional Gemini API key—are saved in `data/user_config.json`. The key is stored as plain text in that file, so do not commit the `data/` folder.
+- **When the network is used**: Installing dependencies, the first-run YOLO weight download if `yolov8n.pt` is missing, and the optional Gemini coaching call (only after you add a key).
+
+---
+
+## Troubleshooting
+
+- **No camera or a black preview**: Close other apps holding the webcam (video calls, other capture tools), then restart the app.
+- **Missed or jumpy detections**: Face a light source, keep your face fully in frame, and avoid strong backlighting.
+- **Too many false alerts**: Adjust the relevant threshold in **Settings**, starting with the one firing most often.
+- **No voice on Linux**: `pyttsx3` requires a speech backend such as `espeak` installed (`sudo apt install espeak`).
+
+## Limitations
+
+This is a study aid, **not** a medical or safety device. Do not rely on it for driving or any situation where drowsiness is dangerous. It tracks one face at a time, and detection accuracy depends on lighting, camera quality, and your desk setup.
+
+---
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Licensed under the **MIT License**.
+---
+
+## Author & License
+
+Maintained by **Satyam** ([@Satyam810](https://github.com/Satyam810)) · Licensed under the **MIT License**.
